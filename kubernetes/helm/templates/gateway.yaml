@@ -1,0 +1,45 @@
+apiVersion: gateway.k8s.aws/v1beta1
+kind: LoadBalancerConfiguration
+metadata:
+  name: vllm-alb-config
+  namespace: {{ .Values.namespace }}
+spec:
+  scheme: {{ .Values.gateway.scheme }}
+  ipAddressType: {{ .Values.gateway.ipAddressType }}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: aws
+spec:
+  controllerName: gateway.k8s.aws/alb
+  parametersRef:
+    group: gateway.k8s.aws
+    kind: LoadBalancerConfiguration
+    name: vllm-alb-config
+    namespace: {{ .Values.namespace }}
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: vllm
+  namespace: {{ .Values.namespace }}
+spec:
+  gatewayClassName: aws
+  listeners:
+    - name: http
+      port: 80
+      protocol: HTTP
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: genai-app
+  namespace: {{ .Values.namespace }}
+spec:
+  parentRefs:
+    - name: vllm
+  rules:
+    - backendRefs:
+        - name: genai-app-svc
+          port: 3000

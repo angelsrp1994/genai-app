@@ -1,0 +1,34 @@
+namespace: vllm
+
+vllm:
+  image: vllm/vllm-openai:latest
+  model: "HuggingFaceTB/SmolLM2-135M-Instruct"
+  dtype: "float16"
+  gpuMemoryUtilization: "0.8"
+  replicas: 1
+  nodeSelector:
+    workload: "vllm"
+  resources:
+    limits:
+      nvidia.com/gpu: 1
+    requests:
+      cpu: "4"
+      memory: "8Gi"
+      nvidia.com/gpu: 1
+
+genaiApp:
+  image: 986647115618.dkr.ecr.us-east-1.amazonaws.com/vllm-demo:latest
+  replicas: 1
+  llmMode: "remote"
+  llmEndpoint: "http://vllm-svc:8000/v1"
+  resources:
+    requests:
+      cpu: "256m"
+      memory: "512Mi"
+    limits:
+      cpu: "1"
+      memory: "1Gi"
+
+gateway:
+  scheme: internet-facing
+  ipAddressType: ipv4
